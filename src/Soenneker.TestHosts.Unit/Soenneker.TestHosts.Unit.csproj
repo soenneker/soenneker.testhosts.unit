@@ -43,9 +43,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Asyncs.Initializers" Version="11.0.145" />
+        <PackageReference Include="Soenneker.Asyncs.Initializers" Version="11.0.146" />
 <PackageReference Include="Serilog.Extensions.Logging" Version="11.0.0" />
-<PackageReference Include="Soenneker.Serilog.Sinks.TUnit" Version="11.0.184" />
-        <PackageReference Include="Soenneker.Utils.AutoBogus" Version="11.0.1017" />
+<PackageReference Include="Soenneker.Serilog.Sinks.TUnit" Version="11.0.186" />
+        <PackageReference Include="Soenneker.Utils.AutoBogus" Version="11.0.1018" />
 </ItemGroup>
 </Project>
