@@ -6,8 +6,34 @@ using System.Threading;
 
 namespace Soenneker.TestHosts.Unit.Tests;
 
+[NotInParallel]
 public sealed class UnitTestHostTests
 {
+    [Test]
+    public async Task Failure_disposing_services_does_not_leave_the_host_logger_installed()
+    {
+        var host = new UnitTestHost();
+        host.Services.AddSingleton(_ => new ThrowingService());
+        await host.InitializeAsync();
+        var logger = Log.Logger;
+        _ = host.ServicesProvider.GetRequiredService<ThrowingService>();
+        await Assert.That(async () => await host.DisposeAsync()).Throws<System.AggregateException>();
+        await Assert.That(ReferenceEquals(logger, Log.Logger)).IsFalse();
+        await host.DisposeAsync();
+    }
+
+    [Test]
+    public async Task Disposing_an_older_host_preserves_the_current_logger()
+    {
+        var first = new UnitTestHost();
+        await first.InitializeAsync();
+        await using var second = new UnitTestHost();
+        await second.InitializeAsync();
+        var logger = Log.Logger;
+        await first.DisposeAsync();
+        await Assert.That(ReferenceEquals(Log.Logger, logger)).IsTrue();
+    }
+
     [Test]
     public void Default()
     {

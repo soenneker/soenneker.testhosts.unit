@@ -12,6 +12,7 @@ using Soenneker.Utils.AutoBogus;
 using Soenneker.Utils.AutoBogus.Config;
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Soenneker.Extensions.ValueTask;
 
@@ -111,27 +112,33 @@ public class UnitTestHost : IUnitTestHost
         if (!_disposed.TrySetTrue())
             return;
 
-        if (_serviceProvider is IAsyncDisposable asyncDisposable)
-            await asyncDisposable.DisposeAsync().NoSync();
-        else
+        List<Exception>? failures = null;
+        await Release(_serviceProvider).NoSync();
+        await Release(_serilogProvider).NoSync();
+        await Release(_loggerFactory).NoSync();
+        await Release(_serilogLogger).NoSync();
+        await Release(_tUnitSink).NoSync();
+        await Release(_initializer).NoSync();
+
+        if (ReferenceEquals(Log.Logger, _serilogLogger))
+            Log.Logger = Logger.None;
+
+        if (failures is not null)
+            throw new AggregateException(failures);
+
+        async ValueTask Release(object? resource)
         {
-            if (_serviceProvider != null)
-                await _serviceProvider.DisposeAsync().NoSync();
+            try
+            {
+                if (resource is IAsyncDisposable asyncDisposable)
+                    await asyncDisposable.DisposeAsync().NoSync();
+                else if (resource is IDisposable disposable)
+                    disposable.Dispose();
+            }
+            catch (Exception ex)
+            {
+                (failures ??= []).Add(ex);
+            }
         }
-
-        if (_serilogProvider is not null)
-            await _serilogProvider.DisposeAsync().NoSync();
-
-        _loggerFactory?.Dispose();
-
-        if (_serilogLogger is not null)
-            await _serilogLogger.DisposeAsync().NoSync();
-
-        if (_tUnitSink is not null)
-            await _tUnitSink.DisposeAsync().NoSync();
-
-        await _initializer.DisposeAsync().NoSync();
-
-        Log.Logger = Logger.None;
     }
 }
