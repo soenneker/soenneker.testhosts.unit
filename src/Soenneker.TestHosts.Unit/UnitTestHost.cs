@@ -54,7 +54,6 @@ public class UnitTestHost : IUnitTestHost
     /// </summary>
     public AutoFaker AutoFaker => _autoFaker.Value;
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("The test log sink requires runtime type metadata.")]
     public UnitTestHost()
     {
         _faker = new Lazy<Faker>(() => new Faker(), true);
@@ -76,7 +75,6 @@ public class UnitTestHost : IUnitTestHost
         await _initializer.Init().NoSync();
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("The test log sink uses runtime type metadata.")]
     private ValueTask BuildServices()
     {
         EnsureLoggingConfigured();
@@ -84,7 +82,6 @@ public class UnitTestHost : IUnitTestHost
         return ValueTask.CompletedTask;
     }
 
-    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("The TUnit log sink uses reflection to format structured properties.")]
     private void EnsureLoggingConfigured()
     {
         if (_serilogLogger is null)
