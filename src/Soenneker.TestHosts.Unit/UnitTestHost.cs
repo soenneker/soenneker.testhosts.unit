@@ -11,7 +11,6 @@ using Soenneker.TestHosts.Unit.Abstract;
 using Soenneker.Utils.AutoBogus;
 using Soenneker.Utils.AutoBogus.Config;
 using System;
-using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Soenneker.Extensions.ValueTask;
@@ -96,10 +95,21 @@ public class UnitTestHost : IUnitTestHost
 
         Log.Logger = _serilogLogger;
 
-        if (Services.All(descriptor => descriptor.ServiceType != typeof(ILoggerFactory)))
+        bool hasFactory = false;
+        bool hasLogger = false;
+        for (int i = 0; i < Services.Count; i++)
+        {
+            Type type = Services[i].ServiceType;
+            hasFactory |= type == typeof(ILoggerFactory);
+            hasLogger |= type == typeof(ILogger<>);
+            if (hasFactory && hasLogger)
+                return;
+        }
+
+        if (!hasFactory)
             Services.AddSingleton(_loggerFactory!);
 
-        if (Services.All(descriptor => descriptor.ServiceType != typeof(ILogger<>)))
+        if (!hasLogger)
             Services.AddSingleton(typeof(ILogger<>), typeof(Logger<>));
     }
 
